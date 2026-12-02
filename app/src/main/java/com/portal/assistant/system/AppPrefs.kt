@@ -23,6 +23,8 @@ import java.io.File
 object AppPrefs {
 
     private const val NAME = "assistant"
+    private const val KEY_BUILT_IN_MUSIC_TOOLS = "tools_builtin_music_enabled"
+    private const val KEY_CUSTOM_SYSTEM_INSTRUCTIONS = "conversation_custom_system_instructions"
 
     // Location — managed by LocationProvider
     const val KEY_LOC_JSON = "loc_json" // raw IP-geo API response body
@@ -124,6 +126,36 @@ object AppPrefs {
     fun setDefaultMusicPkg(context: Context, pkg: String?) {
         prefs(context).edit {
             if (pkg.isNullOrBlank()) remove(KEY_DEFAULT_MUSIC_PKG) else putString(KEY_DEFAULT_MUSIC_PKG, pkg)
+        }
+    }
+
+    fun builtInMusicToolsEnabled(context: Context): Boolean = builtInMusicToolsEnabled(prefs(context))
+
+    internal fun builtInMusicToolsEnabled(store: SharedPreferences): Boolean =
+        store.getBoolean(KEY_BUILT_IN_MUSIC_TOOLS, true)
+
+    fun setBuiltInMusicToolsEnabled(context: Context, enabled: Boolean) =
+        setBuiltInMusicToolsEnabled(prefs(context), enabled)
+
+    internal fun setBuiltInMusicToolsEnabled(store: SharedPreferences, enabled: Boolean) {
+        store.edit { putBoolean(KEY_BUILT_IN_MUSIC_TOOLS, enabled) }
+    }
+
+    fun customSystemInstructions(context: Context): String = customSystemInstructions(prefs(context))
+
+    internal fun customSystemInstructions(store: SharedPreferences): String =
+        store.getString(KEY_CUSTOM_SYSTEM_INSTRUCTIONS, null).orEmpty()
+
+    fun setCustomSystemInstructions(context: Context, instructions: String) =
+        setCustomSystemInstructions(prefs(context), instructions)
+
+    internal fun setCustomSystemInstructions(store: SharedPreferences, instructions: String) {
+        store.edit {
+            if (instructions.isBlank()) {
+                remove(KEY_CUSTOM_SYSTEM_INSTRUCTIONS)
+            } else {
+                putString(KEY_CUSTOM_SYSTEM_INSTRUCTIONS, instructions)
+            }
         }
     }
 

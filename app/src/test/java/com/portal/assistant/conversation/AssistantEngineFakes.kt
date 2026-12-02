@@ -207,6 +207,10 @@ class FakeOpeningReads : OpeningReads {
 
     override fun speakerId(): String? = null
 
+    var customInstructions = ""
+
+    override fun customSystemInstructions(): String = customInstructions
+
     override fun listeningToneEnabled(): Boolean = listeningToneEnabled
 
     override fun localTime(): ZonedDateTime = ZonedDateTime.of(2026, 10, 23, 9, 30, 0, 0, ZoneId.of("UTC"))

@@ -138,7 +138,7 @@ class SpeakerPreviewPlayer(private val apiKey: String, private val model: String
                 BackendEvent.TurnComplete -> post(SpeakerPreview.Event.TurnComplete(id))
 
                 is BackendEvent.Failed -> {
-                    DebugLog.log("speaker preview $id error: ${event.error}")
+                    DebugLog.log("speaker preview $id error: ${event.error::class.simpleName}")
                     post(SpeakerPreview.Event.Disconnected(id))
                 }
 

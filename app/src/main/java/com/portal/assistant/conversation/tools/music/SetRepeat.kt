@@ -37,7 +37,7 @@ internal class SetRepeat(private val sessions: MediaSessions, private val ownPkg
                     musicCommandWorked(JSONObject().put("repeat", mode.name.lowercase()).put("app", app))
                 },
                 onFailure = {
-                    DebugLog.log("media set_repeat failed for $pkg: ${it.message}")
+                    DebugLog.log("media set_repeat failed for $pkg: ${it.javaClass.simpleName}")
                     ToolOutput.error("couldn't set repeat on $app: ${it.message}")
                 },
             )

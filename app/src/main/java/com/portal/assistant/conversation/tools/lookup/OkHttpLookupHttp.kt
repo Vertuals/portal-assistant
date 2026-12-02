@@ -37,13 +37,13 @@ class OkHttpLookupHttp(base: OkHttpClient = Http.shared) : LookupHttp {
                 if (resp.isSuccessful) LookupResponse.Body(body) else LookupResponse.Status(resp.code, body)
             }
         } catch (e: InterruptedIOException) {
-            DebugLog.log("lookup ${url.host} timed out: ${e.message}")
+            DebugLog.log("lookup ${url.host} interrupted (${e.javaClass.simpleName})")
             LookupResponse.TimedOut
         } catch (e: IOException) {
             LookupResponse.Failure(e.message ?: e.javaClass.simpleName)
         }
         val elapsed = SystemClock.elapsedRealtime() - started
-        DebugLog.log("lookup ${url.host}${url.encodedPath} → ${outcome(response)} in $elapsed ms")
+        DebugLog.log("lookup ${url.host} → ${outcome(response)} in $elapsed ms")
         return response
     }
 
@@ -51,7 +51,7 @@ class OkHttpLookupHttp(base: OkHttpClient = Http.shared) : LookupHttp {
         is LookupResponse.Body -> "ok"
         is LookupResponse.Status -> "HTTP ${response.code}"
         LookupResponse.TimedOut -> "timed out"
-        is LookupResponse.Failure -> "failed (${response.reason})"
+        is LookupResponse.Failure -> "failed"
     }
 
     private companion object {

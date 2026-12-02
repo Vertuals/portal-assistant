@@ -140,7 +140,9 @@ class AssistantEngine(
             deviceLocation = openingReads.deviceLocation(),
             onScreenTurns = openingReads.onScreenTurns(),
             toolDeclarations = conversationTools.declarations(),
+            customSystemInstructions = openingReads.customSystemInstructions(),
         )
+        DebugLog.log("session customSystemInstructionsActive=${inputs.customSystemInstructions.isNotBlank()}")
         val opening = ConversationOpening.open(trigger, inputs)
         // Sent as the first user turn once the socket is ready (a tapped suggestion); see onBackendEvent.
         pendingInitialText = opening.firstText
@@ -249,7 +251,7 @@ class AssistantEngine(
                 audio.enqueue(event.pcm24k)
             }
 
-            is BackendEvent.Failed -> DebugLog.log("backend error: ${event.error}")
+            is BackendEvent.Failed -> DebugLog.log("backend error: ${event.error::class.simpleName}")
 
             is BackendEvent.ClosingSoon -> DebugLog.log("backend closing soon (grace=${event.graceMs}ms)")
 
@@ -355,7 +357,7 @@ class AssistantEngine(
         if (state.phase != Phase.LISTENING) return
         advanceTranscript(Transcript.Event.UserText(text))
         backend?.sendText(text)
-        DebugLog.log("sent initial text: \"$text\"")
+        DebugLog.log("sent initial text")
     }
 
     // ---- orchestration (the engine's thread) -------------------------------------------------------

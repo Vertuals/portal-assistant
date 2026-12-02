@@ -90,7 +90,7 @@ object ExternalToolSpec {
 
         /** Why [decl] (named [name], from [pkg]) is dropped, or null when it is accepted. */
         private fun problemWith(decl: JSONObject, name: String, pkg: String): String? = when {
-            !ToolContract.isValidExternalName(name) -> "provider $pkg: invalid tool name '$name'"
+            !ToolContract.isValidExternalName(name) -> "provider $pkg: invalid tool name"
             decl.optString("description").isBlank() -> "provider $pkg: tool '$name' missing description"
             decl.optJSONObject("parameters") == null -> "provider $pkg: tool '$name' missing parameters"
             name in authorityByName -> "collision: '$name' kept from ${winnerPkg[name]}, dropped from $pkg"

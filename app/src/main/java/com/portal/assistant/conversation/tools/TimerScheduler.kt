@@ -43,7 +43,7 @@ class TimerScheduler(context: Context) {
         )
         mutate { Timers.withAdded(it, entry) }
         alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, entry.fireAtMs, pendingIntent(entry))
-        DebugLog.log("timer set id=$id label='${entry.label}' in ${durationSec}s")
+        DebugLog.log("timer set id=$id in ${durationSec}s")
         return entry
     }
 
@@ -64,7 +64,7 @@ class TimerScheduler(context: Context) {
         } ?: return null
         alarmManager.cancel(pendingIntent(target))
         mutate { Timers.withRemoved(it, target.id) } // also compacts + cancels any evicted-elapsed alarms
-        DebugLog.log("timer cancelled id=${target.id} label='${target.label}'")
+        DebugLog.log("timer cancelled id=${target.id}")
         target
     }
 
@@ -136,7 +136,7 @@ class TimerScheduler(context: Context) {
      */
     private fun fireAlert(id: Int, label: String, onAlertDone: () -> Unit) {
         TimerDoneNotification.post(appContext, id, label)
-        DebugLog.log("timer fired id=$id label='$label' → chime + notification")
+        DebugLog.log("timer fired id=$id → chime + notification")
         ChimeSound.play(onAlertDone) // onAlertDone runs after the chime finishes (receiver releases its wake-lock)
     }
 

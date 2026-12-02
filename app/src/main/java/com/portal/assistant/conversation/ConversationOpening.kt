@@ -63,6 +63,7 @@ data class OpeningInputs(
     val onScreenTurns: List<Turn>,
     /** Every registered tool; [ConversationOpening.open] drops the lookup tools it didn't decide on. */
     val toolDeclarations: List<JSONObject>,
+    val customSystemInstructions: String = "",
 )
 
 /**
@@ -102,6 +103,7 @@ object ConversationOpening {
             lookups = lookups,
             deviceContextLines = deviceContextLines(inputs),
             resumeTurns = resumeTurns,
+            customSystemInstructions = inputs.customSystemInstructions,
         )
         val backendConfig = BackendConfig(
             credential = inputs.backendChoice.credential,

@@ -17,7 +17,7 @@ import java.time.ZoneId
 
 /**
  * The production [ToolSet]: routes function calls to registered [Tool]s. The [ToolRunner] holds one
- * instance; built-in tools are registered in [tools]. **External providers** (installed apps via the
+ * instance; built-in tools are registered in [session]. **External providers** (installed apps via the
  * [ToolContract] plugin API) contribute additional tools through [external] — discovered + allowlist-gated, declared
  * alongside the
  * built-ins, and invoked when a name isn't a built-in. Built-ins always win a name collision.
@@ -43,7 +43,7 @@ class ToolRegistry(context: Context, afterSpeech: AfterSpeech, hush: Hush) : Too
 
     // Music builds the **music commands** play_music, media_control and set_repeat (final when they work; a pause
     // under the hush is kept past it) and now_playing (never final: it expects an answer, flags a hushed track).
-    private val tools: List<Tool> = listOf(
+    private val tools = listOf(
         GetTimeTool,
         SetTimerTool(timerScheduler),
         ListTimersTool(timerScheduler),
@@ -69,26 +69,18 @@ class ToolRegistry(context: Context, afterSpeech: AfterSpeech, hush: Hush) : Too
         webSearch,
     )
 
-    private val builtinNames: Set<String> = tools.mapTo(HashSet()) { it.name }
+    private val session = SessionTools(
+        builtIns = tools,
+        musicNames = setOf(music.mediaControl.name, music.setRepeat.name, music.nowPlaying.name, music.playMusic.name),
+        musicEnabled = AppPrefs.builtInMusicToolsEnabled(appContext),
+        externalDeclarations = external::declarations,
+        invokeExternal = external::invoke,
+        log = DebugLog::log,
+    )
 
-    /** Built-in declarations + external ones, with built-ins winning any name collision (external dropped). */
-    override fun declarations(): List<JSONObject> {
-        val externalAll = external.declarations()
-        val externalKept = ExternalToolSpec.withoutBuiltinCollisions(externalAll, builtinNames)
-        val dropped = externalAll.map { it.optString("name") }.filter { it in builtinNames }
-        if (dropped.isNotEmpty()) DebugLog.log("ext-tool dropped (collides with built-in): $dropped")
-        return tools.map { it.declaration } + externalKept
-    }
+    override fun declarations(): List<JSONObject> = session.declarations()
 
-    override fun invoke(name: String, args: JSONObject): ToolOutput {
-        val builtIn = tools.firstOrNull { it.name == name } // built-ins win
-        // An external provider's tool never makes a final turn: its JSON response goes back as is.
-        return when {
-            builtIn != null -> builtIn.invoke(args)
-            external.handles(name) -> ToolOutput(external.invoke(name, args))
-            else -> ToolOutput.error("unknown tool: $name")
-        }
-    }
+    override fun invoke(name: String, args: JSONObject): ToolOutput = session.invoke(name, args)
 
     /** Release any tool-held resources on conversation teardown (deferred mute/DND, external invoke executor). */
     override fun dispose() {

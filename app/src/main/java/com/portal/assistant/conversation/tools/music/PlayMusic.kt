@@ -59,26 +59,26 @@ internal class PlayMusic(private val apps: MusicApps) : Tool {
     private fun deepLink(pkg: String, query: String, label: String): ToolOutput =
         when (val start = apps.searchDeepLink(pkg, query)) {
             Start.Started -> {
-                DebugLog.log("play_music → spotify:search \"$query\"")
+                DebugLog.log("play_music → Spotify search")
                 playing(query, label)
             }
 
             is Start.Failed -> {
-                DebugLog.log("play_music spotify failed: ${start.reason}")
+                DebugLog.log("play_music spotify failed")
                 ToolOutput.error("couldn't start $label: ${start.reason}")
             }
         }
 
     private fun playFromSearch(pkg: String, query: String, label: String, type: PlayType?): ToolOutput =
-        when (val start = apps.playFromSearch(pkg, query, type)) {
+        when (apps.playFromSearch(pkg, query, type)) {
             Start.Started -> {
-                DebugLog.log("play_music → play_from_search $pkg \"$query\" type=${type?.name?.lowercase() ?: "any"}")
+                DebugLog.log("play_music → play_from_search $pkg type=${type?.name?.lowercase() ?: "any"}")
                 playing(query, label)
             }
 
             is Start.Failed -> {
                 // The activity resolved but failed to start: fall back to just opening the app.
-                DebugLog.log("play_music play_from_search failed for $pkg: ${start.reason}")
+                DebugLog.log("play_music play_from_search failed for $pkg")
                 launchOnly(pkg, query, label)
             }
         }
@@ -97,7 +97,7 @@ internal class PlayMusic(private val apps: MusicApps) : Tool {
             }
 
             is Start.Failed -> {
-                DebugLog.log("play_music launch failed for $pkg: ${start.reason}")
+                DebugLog.log("play_music launch failed for $pkg")
                 ToolOutput.error("couldn't open $label" + start.reason?.let { ": $it" }.orEmpty())
             }
         }

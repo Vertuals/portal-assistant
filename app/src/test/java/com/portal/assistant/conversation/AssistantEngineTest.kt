@@ -9,6 +9,7 @@ import com.portal.assistant.conversation.tools.ToolRunner
 import com.portal.assistant.system.AppPrefs
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -103,6 +104,25 @@ class AssistantEngineTest {
 
         assertEquals(listOf("resume"), sink.starts)
         assertEquals(listOf("set a timer", "Done.", "and another"), sink.turnsShown.map { it.text })
+    }
+
+    @Test fun changedInstructionsAreReadWhenTheNextConversationStarts() {
+        val trigger = Trigger.WakeWord("jarvis")
+        reads.customInstructions = "Call yourself Cedar."
+        val first = engine()
+        first.start(trigger)
+
+        reads.customInstructions = "Call yourself Birch."
+        assertTrue(backend.config.systemPrompt.contains("Call yourself Cedar."))
+        assertFalse(backend.config.systemPrompt.contains("Call yourself Birch."))
+        first.stop()
+
+        val second = engine()
+        second.start(trigger)
+        val nextPrompt = backends.built.last().config.systemPrompt
+        assertTrue(nextPrompt.contains("Call yourself Birch."))
+        assertFalse(nextPrompt.contains("Call yourself Cedar."))
+        second.stop()
     }
 
     // ---- start order -----------------------------------------------------------------------------------------------

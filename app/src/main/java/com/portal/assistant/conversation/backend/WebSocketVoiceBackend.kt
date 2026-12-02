@@ -103,7 +103,7 @@ class WebSocketVoiceBackend(
         override fun onMessage(webSocket: WebSocket, bytes: ByteString) = relay(wireFormat.decode(bytes.toByteArray()))
 
         override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-            DebugLog.log("$logTag ws CLOSING code=$code reason=$reason")
+            DebugLog.log("$logTag ws CLOSING code=$code")
             wireFormat.closeMessage(code, reason)?.let { message ->
                 listener.onEvent(BackendEvent.Failed(BackendError.Server(message)))
             }
@@ -111,12 +111,12 @@ class WebSocketVoiceBackend(
         }
 
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-            DebugLog.log("$logTag ws FAILURE: ${t.message} http=${response?.code}")
+            DebugLog.log("$logTag ws FAILURE: ${t.javaClass.simpleName} http=${response?.code}")
             reportFailure(t)
         }
 
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
-            DebugLog.log("$logTag ws closed code=$code reason=$reason")
+            DebugLog.log("$logTag ws closed code=$code")
             setupDone = false
             modelGeneratingReported = false
             listener.onEvent(BackendEvent.Closed)
@@ -153,9 +153,9 @@ class WebSocketVoiceBackend(
 
                 is BackendEvent.TurnComplete -> modelGeneratingReported = false
 
-                is BackendEvent.ToolCall -> DebugLog.log("$logTag toolCall ids=${event.calls.map { it.id }}")
+                is BackendEvent.ToolCall -> DebugLog.log("$logTag toolCall count=${event.calls.size}")
 
-                is BackendEvent.ToolCancel -> DebugLog.log("$logTag toolCancel ids=${event.ids}")
+                is BackendEvent.ToolCancel -> DebugLog.log("$logTag toolCancel count=${event.ids.size}")
 
                 is BackendEvent.ClosingSoon -> DebugLog.log("$logTag closing soon graceMs=${event.graceMs}")
 

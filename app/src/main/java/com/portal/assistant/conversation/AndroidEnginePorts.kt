@@ -174,6 +174,8 @@ internal class PrefsOpeningReads(private val appContext: Context) : OpeningReads
 
     override fun speakerId(): String? = AppPrefs.speakerId(appContext)
 
+    override fun customSystemInstructions(): String = AppPrefs.customSystemInstructions(appContext)
+
     override fun listeningToneEnabled(): Boolean = AppPrefs.listeningToneEnabled(appContext)
 
     override fun localTime(): ZonedDateTime = ZonedDateTime.now(ZoneId.systemDefault())

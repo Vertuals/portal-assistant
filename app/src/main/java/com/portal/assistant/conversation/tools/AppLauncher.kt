@@ -27,7 +27,7 @@ class AppLauncher(context: Context) {
                 .put("error", "app not found")
                 .put("query", name)
                 .put("candidates", r.candidates.fold(org.json.JSONArray()) { a, c -> a.put(c) })
-                .also { DebugLog.log("open_app: no match for \"$name\" (candidates=${r.candidates})") }
+                .also { DebugLog.log("open_app: no app match") }
 
             launch == null -> JSONObject().put("error", "couldn't open ${pick.label}")
 
@@ -40,7 +40,7 @@ class AppLauncher(context: Context) {
         DebugLog.log("open_app → ${pick.pkg} (${r.tier} ${r.score})")
         JSONObject().put("opened", true).put("app", pick.label)
     }.getOrElse {
-        DebugLog.log("open_app failed for ${pick.pkg}: ${it.message}")
-        JSONObject().put("error", "couldn't open ${pick.label}: ${it.message}")
+        DebugLog.log("open_app failed for ${pick.pkg}: ${it.javaClass.simpleName}")
+        JSONObject().put("error", "couldn't open ${pick.label}: ${it.javaClass.simpleName}")
     }
 }

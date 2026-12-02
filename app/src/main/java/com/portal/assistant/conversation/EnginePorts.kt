@@ -89,6 +89,8 @@ interface OpeningReads {
     /** The Chosen speaker, or null for Server default. */
     fun speakerId(): String?
 
+    fun customSystemInstructions(): String
+
     fun listeningToneEnabled(): Boolean
 
     fun localTime(): ZonedDateTime

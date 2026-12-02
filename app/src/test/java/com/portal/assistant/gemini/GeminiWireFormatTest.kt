@@ -1,5 +1,6 @@
 package com.portal.assistant.gemini
 
+import com.portal.assistant.conversation.SessionPrompt
 import com.portal.assistant.conversation.ToolResult
 import com.portal.assistant.conversation.backend.BackendEvent
 import com.portal.assistant.conversation.backend.Frame
@@ -30,6 +31,15 @@ class GeminiWireFormatTest {
         speaker: String? = null,
     ): JSONObject =
         GeminiWireFormat(model, systemPrompt, functionDeclarations, speaker).setup().json().getJSONObject("setup")
+
+    @Test fun setupContainsTheCustomSystemInstructions() {
+        val custom = "Use the home tools for music.\nConfirm playback from the tool result."
+        val prompt = SessionPrompt.build(emptySet(), emptyList(), customSystemInstructions = custom)
+        val sent = setupOf(systemPrompt = prompt)
+            .getJSONObject("systemInstruction").getJSONArray("parts").getJSONObject(0).getString("text")
+        assertEquals(prompt, sent)
+        assertTrue(sent.contains(custom))
+    }
 
     // ---- decode ------------------------------------------------------------------------------------
 

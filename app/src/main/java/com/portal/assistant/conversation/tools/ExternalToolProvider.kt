@@ -35,8 +35,6 @@ class ExternalToolProvider(context: Context) {
 
     fun declarations(): List<JSONObject> = tools.declarations
 
-    fun handles(name: String): Boolean = name in tools.authorityByName
-
     fun invoke(name: String, args: JSONObject): JSONObject {
         val authority = tools.authorityByName[name]
             ?: return JSONObject().put("error", "unknown tool: $name")
@@ -82,9 +80,8 @@ class ExternalToolProvider(context: Context) {
         return runCatching { future.get(EXTERNAL_TIMEOUT_MS, TimeUnit.MILLISECONDS) }.getOrElse { e ->
             future.cancel(true)
             val msg = if (e is TimeoutException) "provider timed out" else (e.cause?.message ?: e.message ?: "error")
-            DebugLog.log("ext-tool $name failed: $msg")
             JSONObject().put("error", msg)
-        }.also { DebugLog.log("ext-tool $name → ${if (it.has("error")) "error" else "ok"}") }
+        }
     }
 
     /**
@@ -139,7 +136,7 @@ class ExternalToolProvider(context: Context) {
                 DiscoveredProvider(prov.packageName, authority, json, summary)
             }
         }.getOrElse {
-            DebugLog.log("ext-tool discovery failed: ${it.message}")
+            DebugLog.log("ext-tool discovery failed: ${it.javaClass.simpleName}")
             emptyList()
         }
 

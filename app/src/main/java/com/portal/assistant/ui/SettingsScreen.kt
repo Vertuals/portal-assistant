@@ -113,13 +113,16 @@ fun SettingsScreen(
             BackendSections(subtle = subtle, ioDispatcher = ioDispatcher)
 
             Spacer(Modifier.size(36.dp))
+            CustomSystemInstructionsSection(subtle = subtle)
+
+            Spacer(Modifier.size(36.dp))
             SoundsSection(subtle = subtle)
 
             Spacer(Modifier.size(36.dp))
             LocationSection(subtle = subtle, ioDispatcher = ioDispatcher)
 
             Spacer(Modifier.size(36.dp))
-            MusicAppSection(subtle = subtle, ioDispatcher = ioDispatcher)
+            MusicToolsSection(subtle = subtle, ioDispatcher = ioDispatcher)
 
             Spacer(Modifier.size(36.dp))
             ExternalToolsSection(subtle = subtle)
@@ -378,6 +381,23 @@ private fun WeatherCredit(subtle: Color) {
 }
 
 /** The default music app picker, rendering the same effective default that play routing uses. */
+@Composable
+private fun MusicToolsSection(subtle: Color, ioDispatcher: CoroutineDispatcher) {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(AppPrefs.builtInMusicToolsEnabled(context)) }
+    SettingsSwitchRow(
+        title = "Enable built-in music tools",
+        subtitle = "Allow voice commands for Android music apps.",
+        checked = enabled,
+        onCheckedChange = {
+            AppPrefs.setBuiltInMusicToolsEnabled(context, it)
+            enabled = it
+        },
+        subtle = subtle,
+    )
+    if (enabled) MusicAppSection(subtle = subtle, ioDispatcher = ioDispatcher)
+}
+
 @Composable
 private fun MusicAppSection(subtle: Color, ioDispatcher: CoroutineDispatcher) {
     val context = LocalContext.current

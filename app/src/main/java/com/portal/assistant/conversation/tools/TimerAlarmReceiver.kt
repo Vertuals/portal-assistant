@@ -23,7 +23,7 @@ class TimerAlarmReceiver : BroadcastReceiver() {
         val id = intent?.getIntExtra(TimerScheduler.EXTRA_ID, -1) ?: -1
         if (id < 0) return
         val label = intent?.getStringExtra(TimerScheduler.EXTRA_LABEL).orEmpty()
-        DebugLog.log("timer alarm received id=$id label='$label'")
+        DebugLog.log("timer alarm received id=$id")
 
         val pending = goAsync()
         val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
